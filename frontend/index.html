@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="SayWhat ? 将模糊的职场反馈拆成明确要求、可能方向、确认缺口和可直接使用的回复。"
+    />
+    <title>SayWhat ? · 把反馈拆清楚</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <div>
+          <h1>SayWhat <em>?</em></h1>
+          <p>把模糊反馈，变成可确认的下一步</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button
+          class="connection-status"
+          id="connectionStatus"
+          type="button"
+          title="重新检查后端连接"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">正在连接</span>
+        </button>
+        <button
+          class="settings-button"
+          id="settingsButton"
+          type="button"
+          aria-haspopup="dialog"
+        >
+          连接设置
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="input-surface" aria-labelledby="inputHeading">
+        <div class="surface-heading">
+          <div>
+            <p class="step-label">原始反馈</p>
+            <h2 id="inputHeading">对方是怎么说的？</h2>
+          </div>
+          <div class="quiet-actions">
+            <button class="text-button" id="exampleButton" type="button">填入示例</button>
+            <button class="text-button" id="clearButton" type="button">清空</button>
+          </div>
+        </div>
+
+        <form id="analysisForm" novalidate>
+          <div class="field-group feedback-field">
+            <label class="sr-only" for="feedback">反馈原文</label>
+            <textarea
+              id="feedback"
+              name="feedback"
+              maxlength="1500"
+              placeholder="例如：这个页面感觉还不太对，再高级一点，明天让我看到效果。"
+              required
+            ></textarea>
+            <span class="character-count" id="characterCount">0 / 1500</span>
+          </div>
+
+          <div class="form-grid">
+            <label class="field-group">
+              <span>对方身份</span>
+              <select id="speakerRole" name="speaker_role">
+                <option value="boss">上级</option>
+                <option value="client">客户</option>
+                <option value="product_manager">产品经理</option>
+                <option value="advisor">导师</option>
+                <option value="reviewer">审稿人</option>
+              </select>
+            </label>
+
+            <label class="field-group">
+              <span>事情类型</span>
+              <select id="taskContext" name="task_context">
+                <option value="design">设计</option>
+                <option value="writing">写作</option>
+                <option value="product">产品</option>
+                <option value="development">开发</option>
+                <option value="presentation">汇报</option>
+                <option value="research">研究</option>
+                <option value="other">其他</option>
+              </select>
+            </label>
+
+            <label class="field-group">
+              <span>回复语气</span>
+              <select id="replyTone" name="reply_tone">
+                <option value="professional">专业稳妥</option>
+                <option value="polite">礼貌柔和</option>
+                <option value="direct">直接简洁</option>
+              </select>
+            </label>
+
+            <label class="field-group">
+              <span>输出语言</span>
+              <select id="language" name="language">
+                <option value="zh-CN">中文</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
+
+          <fieldset class="strategy-field">
+            <legend>怎么接这句话</legend>
+            <div class="segmented-control">
+              <label>
+                <input
+                  type="radio"
+                  name="reply_strategy"
+                  value="confirm_and_execute"
+                  checked
+                />
+                <span>确认后推进</span>
+              </label>
+              <label>
+                <input type="radio" name="reply_strategy" value="clarify_first" />
+                <span>先问清楚</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="form-error" id="formError" role="alert" hidden></div>
+
+          <button class="primary-button" id="analyzeButton" type="submit">
+            <span class="button-label">帮我拆清楚</span>
+            <span class="button-loader" aria-hidden="true"></span>
+          </button>
+        </form>
+      </section>
+
+      <section class="result-surface" aria-labelledby="resultHeading" aria-live="polite">
+        <div class="result-header">
+          <div>
+            <p class="step-label">沟通拆解</p>
+            <h2 id="resultHeading">先分清事实，再决定怎么回</h2>
+          </div>
+          <span class="result-state" id="resultState">等待输入</span>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-visual" aria-hidden="true">
+            <span class="note-line note-line-long"></span>
+            <span class="note-line note-line-mid"></span>
+            <span class="note-line note-line-short"></span>
+            <i></i>
+          </div>
+          <p>结果会在这里展开</p>
+          <span>明确要求、可能方向、确认缺口和一段可直接使用的回复。</span>
+        </div>
+
+        <div class="loading-state" id="loadingState" hidden>
+          <div class="loading-line loading-line-wide"></div>
+          <div class="loading-line"></div>
+          <div class="loading-line loading-line-short"></div>
+          <div class="loading-line loading-line-wide"></div>
+          <p>正在整理这段反馈…</p>
+        </div>
+
+        <div class="results" id="results" hidden>
+          <section class="result-section">
+            <div class="section-index">01</div>
+            <div class="section-content">
+              <h3>明确说了什么</h3>
+              <ul class="clean-list" id="explicitRequests"></ul>
+            </div>
+          </section>
+
+          <section class="result-section">
+            <div class="section-index">02</div>
+            <div class="section-content">
+              <h3>这句话可能指向</h3>
+              <div class="directions-list" id="possibleDirections"></div>
+            </div>
+          </section>
+
+          <section class="result-section">
+            <div class="section-index">03</div>
+            <div class="section-content">
+              <h3>还需要确认</h3>
+              <ul class="clean-list gap-list" id="confirmationGaps"></ul>
+            </div>
+          </section>
+
+          <section class="result-section reply-section">
+            <div class="section-index">04</div>
+            <div class="section-content">
+              <div class="reply-heading">
+                <h3>可以这样回复</h3>
+                <button class="secondary-button" id="copyButton" type="button">复制</button>
+              </div>
+              <blockquote id="recommendedReply"></blockquote>
+              <div class="reply-actions">
+                <button class="rewrite-button" id="rewriteButton" type="button">
+                  换一种说法
+                </button>
+                <span class="copy-status" id="copyStatus" role="status"></span>
+              </div>
+            </div>
+          </section>
+
+          <p class="assumptions-notice" id="assumptionsNotice"></p>
+          <div class="result-meta" id="resultMeta"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="settings-overlay" id="settingsOverlay" hidden>
+      <section
+        class="settings-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settingsHeading"
+      >
+        <div class="settings-heading">
+          <div>
+            <p class="step-label">当前会话</p>
+            <h2 id="settingsHeading">连接设置</h2>
+          </div>
+          <button class="close-button" id="closeSettingsButton" type="button" aria-label="关闭">
+            ×
+          </button>
+        </div>
+
+        <form id="settingsForm" class="settings-form">
+          <label class="field-group">
+            <span>后端地址</span>
+            <input id="backendUrl" name="backend_url" type="url" required />
+          </label>
+
+          <label class="field-group">
+            <span>API 使用网址</span>
+            <input id="llmBaseUrl" name="llm_base_url" type="url" />
+          </label>
+
+          <label class="field-group">
+            <span>模型</span>
+            <input id="llmModel" name="llm_model" type="text" autocomplete="off" />
+          </label>
+
+          <div class="field-group">
+            <label for="llmApiKey">API Key</label>
+            <span class="secret-input">
+              <input
+                id="llmApiKey"
+                name="llm_api_key"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="toggleKeyButton" type="button">显示</button>
+            </span>
+          </div>
+
+          <p class="privacy-note">密钥只留在当前标签页，不写入项目文件，也不会被后端保存。</p>
+          <div class="settings-error" id="settingsError" role="alert" hidden></div>
+
+          <div class="settings-actions">
+            <button class="clear-key-button" id="clearKeyButton" type="button">清除密钥</button>
+            <button class="save-settings-button" type="submit">用于本次会话</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
